@@ -349,3 +349,9 @@ nacheinander diese Tools aufrufen lassen:
 - Vor größeren KiCad-Änderungen das Projekt committen oder sichern.
 - Die Bauteilsuche (DigiKey/LCSC usw.) im KiCad-Server ruft externe Shops auf,
   aber nur, wenn ein solches Tool tatsächlich benutzt wird.
+
+## Lizenz
+
+Diese Anleitung steht unter der Lizenz
+[Creative Commons Namensnennung 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.de).
+Den vollständigen Lizenztext enthält die Datei [LICENSE](LICENSE).
