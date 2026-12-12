@@ -11,8 +11,8 @@ Abschnitts zeigen, ob alles funktioniert.
 
 | | FreeCAD | KiCad |
 |---|---|---|
-| Server | [neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp) (MIT) | [danielmader/KiCad_MCP](https://github.com/danielmader/KiCad_MCP), Tag `v0.9.5-fork.1` (MIT, Fork von [skfine24/KiCad_MCP](https://github.com/skfine24/KiCad_MCP), siehe [B0](#b0-warum-ein-fork)) |
-| Getestete Version | 0.1.33 mit FreeCAD 1.1 und 26.3 (Flatpak) | Fork auf Basis von 0.9.5, mit KiCad 10.0.8 unter Linux (Flatpak) |
+| Server | [neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp) (MIT) | [skfine24/KiCad_MCP](https://github.com/skfine24/KiCad_MCP), Commit `69ab32c` (MIT, siehe [B0](#b0-welche-version)) |
+| Getestete Version | 0.1.33 mit FreeCAD 1.1 und 26.3 (Flatpak) | 0.9.13, Commit `69ab32c`, mit KiCad 10.0.8 unter Linux (Flatpak) |
 | Verbindung | Addon in FreeCAD startet einen RPC-Server auf `127.0.0.1:9875` | IPC-API von KiCad (Socket) und `kicad-cli` |
 | Muss die GUI laufen? | Ja, mit gestartetem RPC-Server | Nur für die Live-Tools; Datei-Tools laufen ohne GUI |
 
@@ -143,16 +143,16 @@ Oder als JSON in `~/.claude.json` → `mcpServers`:
 
 ## Teil B: KiCad
 
-### B0. Warum ein Fork
+### B0. Welche Version
 
-Wir nutzen [danielmader/KiCad_MCP](https://github.com/danielmader/KiCad_MCP)
-unter Windows und unter Linux. Installiert wird der Tag `v0.9.5-fork.1`. Die
-Weiterentwicklung läuft im Branch `linux-support`, dem Default-Branch des Forks.
-Der Fork basiert auf Version 0.9.5 des Originals und ergänzt:
+Wir nutzen das Original [skfine24/KiCad_MCP](https://github.com/skfine24/KiCad_MCP),
+und zwar den Commit `69ab32c` auf `main`. Erst ab diesem Commit läuft der
+Server unter Linux. Der Pull Request
+[skfine24/KiCad_MCP#4](https://github.com/skfine24/KiCad_MCP/pull/4) hat am
+2026-12-12 diese Änderungen übernommen:
 
 - Umgebungsvariablen für KiCads Python (`KICAD_PYTHON`), `pcbnew` (`KICAD_PCBNEW`)
-  und die 3D-Modelle (`KICAD10_3DMODEL_DIR`). Ohne sie funktioniert der Server
-  unter Linux nicht.
+  und die 3D-Modelle (`KICAD10_3DMODEL_DIR`).
 - 3D-Modelle wie in KiCad: fehlt eine `.wrl`, nimmt der Server die `.step`
   daneben und umgekehrt. Im Flatpak findet die Kollisionsprüfung die Modelle.
 - Projektbibliotheken: `sch_add_symbol` und `get_pinout` lesen die
@@ -162,14 +162,15 @@ Der Fork basiert auf Version 0.9.5 des Originals und ergänzt:
 - `KICAD_MCP_NETLIST_DIR`: der Netzlisten-Cache landet außerhalb des
   Projektordners.
 
-Die Änderungen sollten ins Original. Der Pull Request
-[skfine24/KiCad_MCP#1](https://github.com/skfine24/KiCad_MCP/pull/1) wurde am
-2026-11-30 ohne Merge und ohne Kommentar geschlossen, gleichzeitig mit einem
-Force-Push auf `main` des Originals. Auf die Rückfrage im PR kam bis 2026-12-10
-keine Antwort. Deshalb pflegen wir den Fork weiter.
+Noch kein Release-Tag enthält diese Änderungen. Deshalb steht in den Befehlen
+unten der volle Commit-Hash.
 
-Unter Windows ändern die neuen Variablen nichts, solange du sie nicht setzt. Den
-Fork unter Windows haben wir bisher nicht getestet.
+Bisher haben wir den Fork [danielmader/KiCad_MCP](https://github.com/danielmader/KiCad_MCP)
+genutzt (Tag `v0.9.5-fork.1`). Zum Umstellen in `args` nur die URL tauschen.
+Die Umgebungsvariablen bleiben gleich.
+
+Unter Windows ändern die neuen Variablen nichts, solange du sie nicht setzt.
+Unter Windows haben wir den Server bisher nicht getestet.
 
 ### B1. IPC-API in KiCad einschalten (GUI)
 
@@ -192,14 +193,14 @@ den Socket selbst, wenn KiCad im Standardpfad `C:\Program Files\KiCad\10.0`
 liegt.
 
 ```powershell
-claude mcp add --scope user kicad --env KICAD_MCP_SAFE_MODE=1 -- uvx --from "git+https://github.com/danielmader/KiCad_MCP.git@v0.9.5-fork.1" kicad-mcp
+claude mcp add --scope user kicad --env KICAD_MCP_SAFE_MODE=1 -- uvx --from "git+https://github.com/skfine24/KiCad_MCP.git@69ab32c82877f20c2b7fef1c3104b06fc0a93d88" kicad-mcp
 ```
 
 ```json
 "kicad": {
   "type": "stdio",
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/danielmader/KiCad_MCP.git@v0.9.5-fork.1", "kicad-mcp"],
+  "args": ["--from", "git+https://github.com/skfine24/KiCad_MCP.git@69ab32c82877f20c2b7fef1c3104b06fc0a93d88", "kicad-mcp"],
   "env": { "KICAD_MCP_SAFE_MODE": "1" }
 }
 ```
@@ -209,9 +210,9 @@ Liegt KiCad woanders, die Pfade wie unter Linux per Umgebungsvariable setzen
 
 ### B2b. Linux
 
-Unter Linux brauchst du den Fork (siehe [B0](#b0-warum-ein-fork)). Das Original
-sucht KiCads Python und die 3D-Modelle nur unter Windows-Pfaden, deshalb schlagen
-dort alle Datei-basierten PCB-Werkzeuge fehl.
+Unter Linux brauchst du mindestens Commit `69ab32c` (siehe [B0](#b0-welche-version)).
+Ältere Versionen suchen KiCads Python und die 3D-Modelle nur unter Windows-Pfaden.
+Dort schlagen deshalb alle Datei-basierten PCB-Werkzeuge fehl.
 
 Umgebungsvariablen, die der Server auswertet:
 
@@ -224,7 +225,7 @@ Umgebungsvariablen, die der Server auswertet:
 | `KICAD10_3DMODEL_DIR` | Kollisionsprüfung mit 3D-Modellen |
 | `TMPDIR` | Temp-Ordner (beim Flatpak zwingend, siehe unten) |
 | `KICAD_MCP_SAFE_MODE=1` | Zerstörerische Tools brauchen `confirm=True` (empfohlen) |
-| `KICAD_MCP_NETLIST_DIR` | Netzlisten-Cache außerhalb des Projektordners, z. B. `~/.cache/kicad-mcp/netlists` (auch unter Windows nützlich; nur im Fork) |
+| `KICAD_MCP_NETLIST_DIR` | Netzlisten-Cache außerhalb des Projektordners, z. B. `~/.cache/kicad-mcp/netlists` (auch unter Windows nützlich) |
 
 #### Natives Paket (zypper/apt/dnf)
 
@@ -237,7 +238,7 @@ claude mcp add --scope user kicad \
   --env KICAD_FOOTPRINT_DIR=/usr/share/kicad/footprints \
   --env KICAD10_3DMODEL_DIR=/usr/share/kicad/3dmodels \
   --env KICAD_MCP_SAFE_MODE=1 \
-  -- uvx --from "git+https://github.com/danielmader/KiCad_MCP.git@v0.9.5-fork.1" kicad-mcp
+  -- uvx --from "git+https://github.com/skfine24/KiCad_MCP.git@69ab32c82877f20c2b7fef1c3104b06fc0a93d88" kicad-mcp
 ```
 
 Mit `python3 -c "import pcbnew; print(pcbnew.Version())"` prüfen, ob `pcbnew`
@@ -287,7 +288,7 @@ Flatpak die erzeugten Skripte sehen kann. `/home/USER` ersetzen:
 "kicad": {
   "type": "stdio",
   "command": "uvx",
-  "args": ["--from", "git+https://github.com/danielmader/KiCad_MCP.git@v0.9.5-fork.1", "kicad-mcp"],
+  "args": ["--from", "git+https://github.com/skfine24/KiCad_MCP.git@69ab32c82877f20c2b7fef1c3104b06fc0a93d88", "kicad-mcp"],
   "env": {
     "KICAD_CLI": "/home/USER/.local/bin/kicad-cli",
     "KICAD_PYTHON": "/home/USER/.local/bin/kicad-python",
@@ -329,11 +330,12 @@ nacheinander diese Tools aufrufen lassen:
 | FreeCAD: `Failed to ping FreeCAD` | RPC-Server in FreeCAD nicht gestartet (A2), oder Port 9875 belegt. |
 | FreeCAD: Warnung zu Versionen | Addon und `freecad-mcp` auf dieselbe Version bringen (`package.xml` ↔ `uvx freecad-mcp@X`). |
 | KiCad: `ipc.connected: false` | API-Server aus (B1), kein Board im PCB-Editor offen, oder falscher `KICAD_API_SOCKET` (Flatpak!). |
-| KiCad: `KiCad python with pcbnew not found` | `KICAD_PYTHON` fehlt, oder es läuft das Original statt des Forks (Linux). |
+| KiCad: `KiCad python with pcbnew not found` | `KICAD_PYTHON` fehlt, oder es läuft eine Version vor Commit `69ab32c` (Linux). |
 | KiCad Flatpak: Fehler wie `No such file … /tmp/kicad-mcp/pcb_….py` | `TMPDIR` nicht gesetzt oder Ordner fehlt. Das Flatpak sieht das `/tmp` des Hosts nicht. |
 | KiCad Flatpak: Export/Render meldet `returncode: 0`, aber `exists: false`, oder DRC liefert keine Zusammenfassung | Ausgabepfad liegt außerhalb von `$HOME` (z. B. unter `/tmp`). `kicad-cli` im Flatpak schreibt dann ins eigene `/tmp` der Sandbox. Ausgabe- und Report-Pfade immer unter `$HOME` wählen. |
-| KiCad: `mechanical_check` meldet 3D-Modelle als fehlend, obwohl KiCad sie anzeigt | Ältere Boards verweisen auf `.wrl`, die aktuelle Bibliothek liefert nur `.step`. Der Fork weicht dann wie KiCad auf `.step` aus, das Original nicht. |
+| KiCad: `mechanical_check` meldet 3D-Modelle als fehlend, obwohl KiCad sie anzeigt | Ältere Boards verweisen auf `.wrl`, die aktuelle Bibliothek liefert nur `.step`. Ab Commit `69ab32c` weicht der Server dann wie KiCad auf `.step` aus. |
 | KiCad: `doctor` zeigt `symbol_files: 0` | `KICAD_SYMBOL_DIR`/`KICAD_FOOTPRINT_DIR` falsch; Pfade mit `ls` prüfen. |
+| KiCad Flatpak: `replace_footprints` meldet `footprint_load_failed` | Bekannter Fehler (Stand `69ab32c`): Der Server übergibt dem Python im Flatpak den Bibliothekspfad des Hosts. In der Sandbox liegen die Footprints aber unter `/app/extensions/Library/footprints`. Gemeldet in [skfine24/KiCad_MCP#1](https://github.com/skfine24/KiCad_MCP/pull/1). Bis dahin den Footprint in KiCad von Hand tauschen. |
 | `ipc_open_board` öffnet unter Linux kein Board | Bekannte Grenze. Das Board in KiCad von Hand öffnen. |
 
 ## Grenzen und Sicherheit
